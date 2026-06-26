@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>덕력 측정기 · Otaku-Power Meter — OnlyOne</title>
+<meta name="description" content="5번의 클릭으로 내 덕력을 측정하세요. 100점 만점, 카드로 저장·공유 가능. OnlyOne." />
+<meta property="og:title" content="덕력 측정기 · Otaku-Power Meter" />
+<meta property="og:description" content="5번의 클릭으로 내 덕력은 몇 점? 측정하고 카드로 공유하세요." />
+<meta property="og:type" content="website" />
+
+<!-- Pretendard -->
+<link rel="stylesheet" as="style" crossorigin
+  href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+<!-- ===== Google Analytics 4 + Consent Mode v2 (default-deny) ===== -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+</script>
+<!-- TODO: G-XXXXXXXXXX 를 이 사이트의 GA4 데이터 스트림 측정 ID로 교체 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  gtag('js', new Date());
+  gtag('config', 'G-XXXXXXXXXX', { anonymize_ip: true });
+</script>
+
+<style>
+  :root{
+    --ink:#2E3338;
+    --muted:#8A9099;
+    --hairline:#ECECE8;
+    --surface:#FFFFFF;
+    --canvas:#FBFBF9;
+    --radius:22px;
+    --shadow:0 1px 2px rgba(20,22,24,.04), 0 12px 40px rgba(20,22,24,.08);
+    /* 키치 포인트: 결과 카드에서만 사용 */
+    --foil:linear-gradient(135deg,#7C5CFF 0%,#FF5CA8 45%,#FF9D5C 75%,#5CD2FF 100%);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo",sans-serif;
+    background:var(--canvas);
+    color:var(--ink);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    min-height:100dvh;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:18px 22px 64px;}
+
+  /* ── Topbar ── */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:6px 0 26px;}
+  .hub{
+    display:inline-flex;align-items:center;gap:7px;
+    border:1px solid var(--hairline);background:var(--surface);
+    padding:7px 13px 7px 9px;border-radius:999px;
+    font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .hub:hover{transform:translateY(-1px);box-shadow:var(--shadow);}
+  .hub svg{width:17px;height:21px;color:var(--ink);}
+  .lang{
+    border:1px solid var(--hairline);background:var(--surface);
+    border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;
+    color:var(--ink);cursor:pointer;letter-spacing:.02em;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .lang:hover{transform:translateY(-1px);box-shadow:var(--shadow);}
+
+  /* ── Intro ── */
+  .intro{text-align:center;padding:26px 4px 0;animation:fade .5s ease both;}
+  /* otaku-flavored hero: scanning orb + floating emoji */
+  .hero{position:relative;width:172px;height:172px;margin:2px auto 22px;display:grid;place-items:center;}
+  .hero .aura{position:absolute;width:120px;height:120px;border-radius:50%;background:var(--foil);filter:blur(15px);opacity:.55;animation:spin 9s linear infinite;}
+  .hero .disc{position:absolute;width:104px;height:104px;border-radius:50%;background:var(--surface);box-shadow:var(--shadow);}
+  .hero .ring{position:absolute;width:104px;height:104px;border-radius:50%;background:var(--foil);
+    -webkit-mask:radial-gradient(circle, transparent 47px, #000 48px);mask:radial-gradient(circle, transparent 47px, #000 48px);
+    animation:spin 6s linear infinite reverse;opacity:.9;}
+  .hero .mark{position:relative;width:42px;height:53px;color:var(--ink);animation:bob 3.4s ease-in-out infinite;}
+  .hero .emo{position:absolute;font-size:23px;filter:drop-shadow(0 3px 6px rgba(20,22,24,.12));animation:bob 3s ease-in-out infinite;}
+  .hero .e1{top:4px;left:14px;animation-delay:.0s;}
+  .hero .e2{top:10px;right:10px;animation-delay:.5s;font-size:20px;}
+  .hero .e3{bottom:14px;left:6px;animation-delay:.9s;font-size:20px;}
+  .hero .e4{bottom:4px;right:20px;animation-delay:1.3s;}
+  .hero .spark{position:absolute;font-size:13px;color:#FF5CA8;opacity:.9;animation:twinkle 2.2s ease-in-out infinite;}
+  .hero .sp1{top:0;right:46px;}
+  .hero .sp2{bottom:6px;left:44px;animation-delay:1.1s;color:#7C5CFF;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+  @keyframes twinkle{0%,100%{transform:scale(.6);opacity:.3;}50%{transform:scale(1.1);opacity:1;}}
+  .mark{width:54px;height:68px;color:var(--ink);margin:0 auto 22px;display:block;}
+  h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-.02em;margin:0 0 12px;}
+  .sub{color:var(--muted);font-size:15.5px;max-width:380px;margin:0 auto 30px;}
+  .btn{
+    appearance:none;border:0;cursor:pointer;font:inherit;
+    background:var(--ink);color:#fff;font-weight:700;font-size:16px;
+    padding:15px 30px;border-radius:999px;
+    transition:transform .18s ease, opacity .18s ease, box-shadow .18s ease;
+    box-shadow:var(--shadow);
+  }
+  .btn:hover{transform:translateY(-1px);}
+  .btn:active{transform:translateY(0) scale(.99);opacity:.92;}
+  .btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--hairline);box-shadow:none;}
+  .meta{margin-top:18px;font-size:13px;color:var(--muted);}
+
+  /* ── Quiz ── */
+  .quiz{animation:fade .35s ease both;}
+  .progress{height:6px;border-radius:999px;background:var(--hairline);overflow:hidden;margin-bottom:8px;}
+  .progress > i{display:block;height:100%;background:var(--ink);border-radius:999px;transition:width .4s cubic-bezier(.2,.8,.2,1);}
+  .step-label{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.06em;margin-bottom:22px;text-transform:uppercase;}
+  .q{font-size:22px;font-weight:800;letter-spacing:-.01em;margin:0 0 22px;line-height:1.32;}
+  .options{display:flex;flex-direction:column;gap:11px;}
+  .opt{
+    text-align:left;width:100%;cursor:pointer;font:inherit;
+    background:var(--surface);border:1px solid var(--hairline);
+    border-radius:16px;padding:16px 18px;font-size:15.5px;font-weight:600;color:var(--ink);
+    display:flex;align-items:center;gap:13px;
+    transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  .opt .emo{font-size:20px;line-height:1;}
+  .opt:hover{transform:translateY(-1px);border-color:#d8d8d2;box-shadow:var(--shadow);}
+  .opt:active{transform:scale(.99);}
+  .opt.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset;}
+
+  /* ── Result card (the kitsch signature) ── */
+  .result{animation:pop .55s cubic-bezier(.2,.9,.25,1.2) both;}
+  .card{
+    position:relative;overflow:hidden;border-radius:26px;color:#fff;
+    background:var(--foil);
+    padding:30px 26px 26px;text-align:center;
+    box-shadow:0 18px 50px rgba(60,30,120,.28);
+  }
+  .card::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(120% 80% at 80% 0%, rgba(255,255,255,.38), transparent 55%);
+    mix-blend-mode:screen;
+  }
+  .card .brand{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:800;font-size:14px;opacity:.95;letter-spacing:.01em;}
+  .card .brand svg{width:15px;height:19px;color:#fff;}
+  .badge{font-size:58px;line-height:1;margin:16px 0 6px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.18));}
+  .tier{font-size:25px;font-weight:900;letter-spacing:-.02em;margin:0 0 4px;}
+  .score{font-size:74px;font-weight:900;letter-spacing:-.04em;line-height:1;margin:6px 0 2px;}
+  .score small{font-size:22px;font-weight:800;opacity:.85;}
+  .blurb{font-size:14.5px;font-weight:600;opacity:.96;max-width:330px;margin:10px auto 4px;}
+  .tagline{margin-top:18px;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.85;}
+  .actions{display:flex;gap:11px;margin-top:20px;}
+  .actions .btn{flex:1;font-size:15px;padding:14px 0;}
+  .retry{display:block;margin:16px auto 0;background:none;border:0;color:var(--muted);font:inherit;font-weight:600;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
+
+  /* ── Footer ── */
+  footer{text-align:center;margin-top:46px;font-size:12.5px;color:var(--muted);line-height:1.8;}
+  footer a{color:var(--muted);}
+
+  /* ── Cookie banner ── */
+  .cookie{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    display:none;justify-content:center;padding:14px;
+    animation:slideup .4s ease both;
+  }
+  .cookie.show{display:flex;}
+  .cookie-inner{
+    width:100%;max-width:520px;background:var(--surface);
+    border:1px solid var(--hairline);border-radius:18px;
+    box-shadow:0 12px 40px rgba(20,22,24,.16);
+    padding:16px 18px;display:flex;flex-direction:column;gap:12px;
+  }
+  .cookie p{margin:0;font-size:13.5px;color:var(--ink);}
+  .cookie p span{color:var(--muted);}
+  .cookie-btns{display:flex;gap:9px;}
+  .cookie-btns button{flex:1;font:inherit;font-weight:700;font-size:14px;padding:11px 0;border-radius:12px;cursor:pointer;border:1px solid var(--hairline);}
+  .cookie-btns .accept{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .cookie-btns .decline{background:var(--surface);color:var(--ink);}
+
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  @keyframes pop{from{opacity:0;transform:scale(.9) translateY(10px);}to{opacity:1;transform:none;}}
+  @keyframes slideup{from{transform:translateY(20px);opacity:0;}to{transform:none;opacity:1;}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+
+  .hidden{display:none!important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="hub" href="https://main.onlyonecorpceo.workers.dev" aria-label="OnlyOne">
+      <svg viewBox="0 0 32 40" aria-hidden="true"><circle cx="16" cy="13" r="10" fill="none" stroke="currentColor" stroke-width="5"/><rect x="13" y="23" width="6" height="15" rx="3" fill="currentColor"/></svg>
+      <span>OnlyOne</span>
+    </a>
+    <button class="lang" id="langBtn" type="button">EN</button>
+  </div>
+
+  <!-- INTRO -->
+  <section class="intro" id="intro">
+    <div class="hero" aria-hidden="true">
+      <div class="aura"></div>
+      <div class="disc"></div>
+      <div class="ring"></div>
+      <svg class="mark" viewBox="0 0 32 40"><circle cx="16" cy="13" r="10" fill="none" stroke="currentColor" stroke-width="5"/><rect x="13" y="23" width="6" height="15" rx="3" fill="currentColor"/></svg>
+      <span class="emo e1">🔥</span>
+      <span class="emo e2">🎴</span>
+      <span class="emo e3">🕹️</span>
+      <span class="emo e4">💿</span>
+      <span class="spark sp1">✦</span>
+      <span class="spark sp2">✦</span>
+    </div>
+    <h1 id="introTitle"></h1>
+    <p class="sub" id="introSub"></p>
+    <button class="btn" id="startBtn" type="button"></button>
+    <p class="meta" id="introMeta"></p>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="quiz hidden" id="quiz">
+    <div class="progress"><i id="bar" style="width:0%"></i></div>
+    <div class="step-label" id="stepLabel"></div>
+    <h2 class="q" id="question"></h2>
+    <div class="options" id="options"></div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="result hidden" id="result">
+    <div class="card" id="card">
+      <div class="brand">
+        <svg viewBox="0 0 32 40" aria-hidden="true"><circle cx="16" cy="13" r="10" fill="none" stroke="currentColor" stroke-width="5"/><rect x="13" y="23" width="6" height="15" rx="3" fill="currentColor"/></svg>
+        <span id="cardBrand"></span>
+      </div>
+      <div class="badge" id="badge"></div>
+      <p class="tier" id="tier"></p>
+      <div class="score"><span id="scoreNum">0</span><small>/100</small></div>
+      <p class="blurb" id="blurb"></p>
+      <div class="tagline">For a Happy Day</div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="shareBtn" type="button"></button>
+      <button class="btn ghost" id="saveBtn" type="button"></button>
+    </div>
+    <button class="retry" id="retryBtn" type="button"></button>
+  </section>
+
+  <footer>
+    <div id="footMade"></div>
+    <div><a id="contactLink" href="mailto:onlyonecorpceo@gmail.com">onlyonecorpceo@gmail.com</a></div>
+  </footer>
+</div>
+
+<!-- Cookie consent -->
+<div class="cookie" id="cookie">
+  <div class="cookie-inner">
+    <p id="cookieText"></p>
+    <div class="cookie-btns">
+      <button class="decline" id="cookieDecline" type="button"></button>
+      <button class="accept" id="cookieAccept" type="button"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+/* ===================== i18n ===================== */
+const T = {
+  ko:{
+    langBtn:"EN",
+    introTitle:"덕력 측정기",
+    introSub:"10번의 클릭이면 끝. 당신의 덕력은 과연 몇 점일까요?",
+    startBtn:"측정 시작",
+    introMeta:"100점 만점 · 결과 카드 저장 & 공유",
+    step:(n,tot)=>`STEP ${n} / ${tot}`,
+    cardBrand:"OnlyOne 덕력 측정기",
+    share:"공유하기",
+    save:"카드 저장",
+    retry:"다시 측정하기",
+    shareTitle:"덕력 측정기",
+    shareText:(s)=>`내 덕력은 ${s}점! 너도 측정해봐 👉`,
+    copied:"링크가 복사됐어요!",
+    footMade:"OnlyOne 이 만든 작은 즐거움",
+    cookieText:'OnlyOne 은 방문 통계를 위해 쿠키를 사용합니다. <span>동의하시면 더 나은 서비스에 도움이 돼요.</span>',
+    accept:"동의",
+    decline:"거부",
+    questions:[
+      {q:"새 애니가 올라왔다. 나는?",o:[
+        {t:"애니? 그게 뭔데",e:"🤷",p:0},
+        {t:"자막 나오면 천천히",e:"📺",p:6},
+        {t:"올라오자마자 정주행",e:"🔥",p:13},
+        {t:"본방+자막+해석영상까지",e:"🧠",p:20}]},
+      {q:"내 방을 한 바퀴 둘러보면?",o:[
+        {t:"평범한 방인데요",e:"🛏️",p:0},
+        {t:"포스터 한두 장",e:"🖼️",p:7},
+        {t:"피규어·굿즈 진열장",e:"🧸",p:14},
+        {t:"성지순례 인증샷 도배",e:"⛩️",p:20}]},
+      {q:"친구가 'ㅠㅠ 나 본진 갈아탔음' 이라고 함. 나는?",o:[
+        {t:"본진이 뭔데",e:"🫥",p:0},
+        {t:"아 그렇구나 (모르는 척)",e:"🙂",p:7},
+        {t:"헐 왜?? 입덕 부정기는 끝났고?",e:"😮",p:15},
+        {t:"환승 사유부터 듣자, 영업 자료 챙김",e:"📑",p:20}]},
+      {q:"당신에게 '최애'란?",o:[
+        {t:"최애? 그게 뭐임",e:"🤨",p:0},
+        {t:"한 명 정도는 있음",e:"🌟",p:7},
+        {t:"최애·차애·본진 라인업 정리 완료",e:"📋",p:15},
+        {t:"최애 위해 현생도 통장도 다 갈았음",e:"💀",p:20}]},
+      {q:"덕질이 깊어지면 결국...?",o:[
+        {t:"난 그냥 눈팅만 함",e:"👀",p:0},
+        {t:"가끔 팬아트 정주행",e:"🎨",p:7},
+        {t:"직접 그리고 쓰고 만든다",e:"✍️",p:15},
+        {t:"동인지·코스프레·2차창작 풀가동",e:"🎭",p:20}]},
+      {q:"덕질이랑 현생이 충돌하면?",o:[
+        {t:"당연히 현생이 우선이지",e:"🧑‍💼",p:0},
+        {t:"웬만하면 현생, 큰 건 덕질",e:"⚖️",p:7},
+        {t:"월급은 덕질을 위해 존재함",e:"💼",p:15},
+        {t:"현생은 덕질 위한 부업일 뿐",e:"🔥",p:20}]},
+      {q:"주말에 덕질 행사가 열린다.",o:[
+        {t:"사람 많은 건 좀...",e:"🛋️",p:0},
+        {t:"가까우면 한번 가볼까",e:"🚶",p:7},
+        {t:"오픈런 + 굿즈 줄서기 각오함",e:"🏃",p:15},
+        {t:"연차 쓰고 성지순례까지 풀코스",e:"✈️",p:20}]},
+      {q:"내 SNS 계정 상태는?",o:[
+        {t:"그냥 일상 계정 하나",e:"📱",p:0},
+        {t:"가끔 최애 얘기 올림",e:"💬",p:7},
+        {t:"덕질용 부계(덕계) 따로 있음",e:"🔐",p:15},
+        {t:"덕계·홈마·총공팟까지 운영 중",e:"📣",p:20}]},
+      {q:"노리던 한정 굿즈가 품절됐다. 나는?",o:[
+        {t:"아쉽지만 어쩔 수 없지",e:"😌",p:0},
+        {t:"중고로 정가에 구해봄",e:"🔍",p:7},
+        {t:"프리미엄 붙어도 양도글 헌팅",e:"💰",p:15},
+        {t:"해외 배대지 뚫어서라도 영입",e:"🌍",p:20}]},
+      {q:"'덕질 그만둘래' 선언한 횟수는?",o:[
+        {t:"시작한 적도 없는데요",e:"🤷",p:0},
+        {t:"한두 번 쉬어봄 (휴덕)",e:"😮‍💨",p:7},
+        {t:"탈덕 선언 후 3일 만에 복귀",e:"🔁",p:15},
+        {t:"탈덕? 그런 거 없음, 평생 갑니다",e:"♾️",p:20}]},
+      {q:"오프닝 작화만 보고 바로 알아채는 건?",o:[
+        {t:"작화? 다 비슷한 거 아님?",e:"🫥",p:0},
+        {t:"오 예쁘다 정도는 느낌",e:"👀",p:7},
+        {t:"이 액션, ufotable 느낌인데",e:"💥",p:15},
+        {t:"원화 담당·연출 콘티까지 추측함",e:"🎬",p:20}]},
+      {q:"새 캐릭터 첫 등장, 목소리를 듣자마자?",o:[
+        {t:"그냥 목소리네",e:"🔈",p:0},
+        {t:"어디서 들어본 목소리인데",e:"🤔",p:7},
+        {t:"아 이 성우, 그 캐릭터도 했지",e:"🎙️",p:15},
+        {t:"출연작·라디오·생일까지 꿰고 있음",e:"📚",p:20}]},
+      {q:"좋아하는 작품에서 당신의 'CP(커플링)'는?",o:[
+        {t:"CP가 뭐임?",e:"❓",p:0},
+        {t:"공식 커플 정도만 응원함",e:"💞",p:7},
+        {t:"최애 CP 확고, 떡밥 수집 중",e:"🔗",p:15},
+        {t:"캐해 논문 가능, 역CP는 인정 못 함",e:"📝",p:20}]},
+      {q:"당신의 '입덕'은 어떻게 시작됐나?",o:[
+        {t:"입덕한 적 없는데요",e:"🚪",p:0},
+        {t:"친구가 보여줘서 어쩌다",e:"👋",p:7},
+        {t:"덕통사고 제대로 당함 (알고리즘의 힘)",e:"🚑",p:15},
+        {t:"입덕 계기·날짜·당시 감정까지 기록함",e:"📅",p:20}]},
+      {q:"이번 분기 신작 애니, 당신은?",o:[
+        {t:"분기? 그게 무슨 단위임",e:"🤷",p:0},
+        {t:"화제작 한두 개는 챙겨봄",e:"🍿",p:7},
+        {t:"분기마다 리스트 정리·n개 동시 시청",e:"🗂️",p:15},
+        {t:"방영 전 원작·제작사·PV까지 사전 조사",e:"🔬",p:20}]},
+      {q:"'코믹마켓(코미케)' 하면 떠오르는 건?",o:[
+        {t:"그게 뭐임",e:"🫥",p:0},
+        {t:"큰 만화 행사? 들어는 봄",e:"📖",p:7},
+        {t:"서클 참가/굿즈 사러 갈 의향 있음",e:"🎪",p:15},
+        {t:"카탈로그 정독·시간표·도쿄행 비행기 예약",e:"🛫",p:20}]},
+      {q:"'쿄애니(쿄토 애니메이션)' 하면?",k:1,o:[
+        {t:"처음 들어봄",e:"🫥",p:0},
+        {t:"이름은 들어봄",e:"🙂",p:7},
+        {t:"대표작 댈 수 있음 (하루히·케이온·바이올렛 에버가든)",e:"📺",p:15},
+        {t:"제작사별 작화·연출 차이까지 구분함",e:"🎬",p:20}]},
+      {q:"다음 '데레' 속성 중 뜻을 아는 건? (츤데레·얀데레·쿨데레·메가데레)",k:1,o:[
+        {t:"하나도 모름",e:"❓",p:0},
+        {t:"츤데레 정도는 앎",e:"🌀",p:7},
+        {t:"대부분 구분 가능",e:"🧩",p:15},
+        {t:"전부 + 추가 속성까지 설명 가능",e:"🎓",p:20}]}
+    ],
+    tiers:[
+      {min:0, badge:"🌱", t:"일반인", b:"아직은 평범한 세계에 살고 있군요. 환영합니다."},
+      {min:21, badge:"🔰", t:"입문 덕후", b:"이제 막 발을 들였어요. 돌아올 수 없는 강을 건너는 중."},
+      {min:41, badge:"✨", t:"중급 덕후", b:"취미를 넘어 정체성으로. 슬슬 진심이 보입니다."},
+      {min:61, badge:"🔥", t:"고인물", b:"이 바닥 짬밥이 느껴져요. 함부로 토론 걸지 마세요."},
+      {min:81, badge:"👑", t:"찐덕후", b:"당신의 덕력에 경의를. 범접하기 어려운 경지."},
+      {min:100, badge:"🌌", t:"만렙 덕신", b:"더 이상의 설명은 사치. 당신이 곧 레전드."}
+    ]
+  },
+  en:{
+    langBtn:"한국어",
+    introTitle:"Otaku-Power Meter",
+    introSub:"Ten clicks, that's it. How high is your otaku power, really?",
+    startBtn:"Start the test",
+    introMeta:"Out of 100 · Save & share your card",
+    step:(n,tot)=>`STEP ${n} / ${tot}`,
+    cardBrand:"OnlyOne Otaku-Power Meter",
+    share:"Share",
+    save:"Save card",
+    retry:"Take it again",
+    shareTitle:"Otaku-Power Meter",
+    shareText:(s)=>`My otaku power is ${s}/100! Test yours 👉`,
+    copied:"Link copied!",
+    footMade:"A small joy made by OnlyOne",
+    cookieText:'OnlyOne uses cookies for visit analytics. <span>Your consent helps us build better things.</span>',
+    accept:"Accept",
+    decline:"Decline",
+    questions:[
+      {q:"A new anime just dropped. You…",o:[
+        {t:"Anime? What's that",e:"🤷",p:0},
+        {t:"Wait for the subs",e:"📺",p:6},
+        {t:"Binge it immediately",e:"🔥",p:13},
+        {t:"Live + subbed + analysis vids",e:"🧠",p:20}]},
+      {q:"Look around your room…",o:[
+        {t:"Pretty normal in here",e:"🛏️",p:0},
+        {t:"A poster or two",e:"🖼️",p:7},
+        {t:"A shelf of figures & goods",e:"🧸",p:14},
+        {t:"Pilgrimage photos everywhere",e:"⛩️",p:20}]},
+      {q:"A friend says 'ngl I switched my main oshi 😭'. You…",o:[
+        {t:"What's an oshi?",e:"🫥",p:0},
+        {t:"Oh… okay (pretending to get it)",e:"🙂",p:7},
+        {t:"Wait why?? Past the denial phase already?",e:"😮",p:15},
+        {t:"Tell me everything — recruitment pack ready",e:"📑",p:20}]},
+      {q:"What does your 'oshi' (the fave) mean to you?",o:[
+        {t:"My what now",e:"🤨",p:0},
+        {t:"I've got one, I guess",e:"🌟",p:7},
+        {t:"Fave, second fave, full roster sorted",e:"📋",p:15},
+        {t:"I burned my wallet and my life for them",e:"💀",p:20}]},
+      {q:"When the fandom runs deep, you end up…",o:[
+        {t:"I just lurk, honestly",e:"👀",p:0},
+        {t:"Browsing fan art now and then",e:"🎨",p:7},
+        {t:"I draw / write / make my own",e:"✍️",p:15},
+        {t:"Doujin, cosplay, full creative mode",e:"🎭",p:20}]},
+      {q:"When fandom and real life collide?",o:[
+        {t:"Real life first, obviously",e:"🧑‍💼",p:0},
+        {t:"Mostly RL, big drops win",e:"⚖️",p:7},
+        {t:"My paycheck exists to fund this",e:"💼",p:15},
+        {t:"Real life is just my side gig",e:"🔥",p:20}]},
+      {q:"A fan event is on this weekend.",o:[
+        {t:"Crowds aren't my thing…",e:"🛋️",p:0},
+        {t:"Maybe, if it's close",e:"🚶",p:7},
+        {t:"Open-run + merch line, locked in",e:"🏃",p:15},
+        {t:"Booking PTO for a full pilgrimage",e:"✈️",p:20}]},
+      {q:"State of your social media?",o:[
+        {t:"Just one normal account",e:"📱",p:0},
+        {t:"I post about my fave sometimes",e:"💬",p:7},
+        {t:"I keep a separate fan alt",e:"🔐",p:15},
+        {t:"Alt, fan-cam & streaming party — all mine",e:"📣",p:20}]},
+      {q:"The limited merch you wanted sold out. You…",o:[
+        {t:"Oh well, it happens",e:"😌",p:0},
+        {t:"Hunt resale at retail price",e:"🔍",p:7},
+        {t:"Pay the premium, snipe listings",e:"💰",p:15},
+        {t:"Open an overseas proxy to get it",e:"🌍",p:20}]},
+      {q:"How many times have you said 'I'm quitting'?",o:[
+        {t:"Never even started",e:"🤷",p:0},
+        {t:"Took a break once or twice",e:"😮‍💨",p:7},
+        {t:"Quit, then came back in 3 days",e:"🔁",p:15},
+        {t:"Quit? Never. This is for life",e:"♾️",p:20}]},
+      {q:"You see an opening's animation and instantly…",o:[
+        {t:"Animation? Looks the same to me",e:"🫥",p:0},
+        {t:"Pretty, I guess",e:"👀",p:7},
+        {t:"This action screams ufotable",e:"💥",p:15},
+        {t:"I can guess the key animator & storyboard",e:"🎬",p:20}]},
+      {q:"A new character speaks. The voice…",o:[
+        {t:"It's just a voice",e:"🔈",p:0},
+        {t:"Sounds familiar somehow",e:"🤔",p:7},
+        {t:"Oh, that seiyuu — they did that role too",e:"🎙️",p:15},
+        {t:"I know their roles, radio shows & birthday",e:"📚",p:20}]},
+      {q:"Your 'ship' (couple) in your favorite series?",o:[
+        {t:"What's a ship?",e:"❓",p:0},
+        {t:"I root for the canon couple",e:"💞",p:7},
+        {t:"My OTP is locked, hoarding every hint",e:"🔗",p:15},
+        {t:"I'd write a thesis; I do NOT accept the reverse",e:"📝",p:20}]},
+      {q:"How did you first get hooked?",o:[
+        {t:"I never did",e:"🚪",p:0},
+        {t:"A friend showed me, by accident",e:"👋",p:7},
+        {t:"Got hit hard (thanks, algorithm)",e:"🚑",p:15},
+        {t:"Logged the date, the trigger and the feels",e:"📅",p:20}]},
+      {q:"This season's new anime — you…",o:[
+        {t:"Seasons? What unit is that",e:"🤷",p:0},
+        {t:"Catch one or two hyped ones",e:"🍿",p:7},
+        {t:"Sort a list each cour, watch several at once",e:"🗂️",p:15},
+        {t:"Pre-scout the source, studio & PV beforehand",e:"🔬",p:20}]},
+      {q:"What does 'Comiket' bring to mind?",o:[
+        {t:"What's that?",e:"🫥",p:0},
+        {t:"A big manga event? Heard of it",e:"📖",p:7},
+        {t:"Might join as a circle / go buy goods",e:"🎪",p:15},
+        {t:"Catalog read, schedule set, flight to Tokyo booked",e:"🛫",p:20}]},
+      {q:"The studio 'Kyoto Animation (KyoAni)' — you…",k:1,o:[
+        {t:"Never heard of it",e:"🫥",p:0},
+        {t:"Heard the name",e:"🙂",p:7},
+        {t:"Can name works (Haruhi, K-On!, Violet Evergarden)",e:"📺",p:15},
+        {t:"Tell studios apart by their animation style",e:"🎬",p:20}]},
+      {q:"Which 'dere' types do you know? (tsundere, yandere, kuudere, megadere)",k:1,o:[
+        {t:"None of them",e:"❓",p:0},
+        {t:"At least tsundere",e:"🌀",p:7},
+        {t:"Most of them, clearly",e:"🧩",p:15},
+        {t:"All + extra archetypes, with examples",e:"🎓",p:20}]}
+    ],
+    tiers:[
+      {min:0, badge:"🌱", t:"Civilian", b:"Still living in the normal world. Welcome aboard."},
+      {min:21, badge:"🔰", t:"Rookie", b:"Just stepped in. There's no turning back now."},
+      {min:41, badge:"✨", t:"Enthusiast", b:"Beyond a hobby, into identity. Getting serious."},
+      {min:61, badge:"🔥", t:"Veteran", b:"Years of experience here. Don't start a debate."},
+      {min:81, badge:"👑", t:"Hardcore", b:"Respect to your power. A rarely-reached level."},
+      {min:100, badge:"🌌", t:"God-Tier", b:"No explanation needed. You are the legend."}
+    ]
+  }
+};
+
+/* ===================== State ===================== */
+let lang = localStorage.getItem('oo_lang') || ((navigator.language||'').startsWith('ko') ? 'ko' : 'en');
+let step = 0;          // current position within `order`
+let total = 0;
+let answers = [];      // selected option index per asked question
+let order = [];        // indices into the question pool, shuffled per play
+const QUIZ_LEN = 10;   // questions asked per play (pool may be larger)
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function pickOrder(){
+  const qs=T[lang].questions, n=qs.length;
+  const all=shuffle([...Array(n).keys()]);
+  let sel=all.slice(0, Math.min(QUIZ_LEN, n));
+  // 깊이 있는 '지식 검증' 문항이 매번 최소 1개는 나오도록 보장
+  const kPool=all.filter(i=>qs[i].k);
+  if(kPool.length && !sel.some(i=>qs[i].k)) sel[sel.length-1]=kPool[0];
+  return shuffle(sel);
+}
+
+const $ = (id)=>document.getElementById(id);
+
+/* ===================== Render ===================== */
+function applyStatic(){
+  const t=T[lang];
+  document.documentElement.lang = lang;
+  $('langBtn').textContent = t.langBtn;
+  $('introTitle').textContent = t.introTitle;
+  $('introSub').textContent = t.introSub;
+  $('startBtn').textContent = t.startBtn;
+  $('introMeta').textContent = t.introMeta;
+  $('cardBrand').textContent = t.cardBrand;
+  $('shareBtn').textContent = t.share;
+  $('saveBtn').textContent = t.save;
+  $('retryBtn').textContent = t.retry;
+  $('footMade').textContent = t.footMade;
+  $('cookieText').innerHTML = t.cookieText;
+  $('cookieAccept').textContent = t.accept;
+  $('cookieDecline').textContent = t.decline;
+}
+
+function renderQuestion(){
+  const t=T[lang], item=t.questions[order[step]], N=order.length;
+  $('bar').style.width = (step/N*100)+'%';
+  $('stepLabel').textContent = t.step(step+1, N);
+  $('question').textContent = item.q;
+  const box=$('options'); box.innerHTML='';
+  item.o.forEach((opt,i)=>{
+    const b=document.createElement('button');
+    b.className='opt'+(answers[step]===i?' sel':'');
+    b.type='button';
+    b.innerHTML='<span class="emo">'+opt.e+'</span><span>'+opt.t+'</span>';
+    b.onclick=()=>choose(i,opt.p);
+    box.appendChild(b);
+  });
+}
+
+function choose(i,p){
+  answers[step]=i;
+  // recompute total from scratch to stay correct on revisits
+  setTimeout(()=>{
+    step++;
+    if(step>=order.length){ showResult(); }
+    else renderQuestion();
+  },180);
+  // visual select
+  [...document.querySelectorAll('.opt')].forEach((el,idx)=>el.classList.toggle('sel',idx===i));
+}
+
+function computeTotal(){
+  const qs=T[lang].questions;
+  const raw=answers.reduce((sum,sel,si)=> sum + (sel!=null? qs[order[si]].o[sel].p : 0), 0);
+  const max=order.length*20;
+  return Math.round(raw/max*100);
+}
+
+function tierFor(score){
+  const tiers=T[lang].tiers;
+  let chosen=tiers[0];
+  tiers.forEach(tr=>{ if(score>=tr.min) chosen=tr; });
+  return chosen;
+}
+
+function showResult(){
+  total=computeTotal();
+  const tr=tierFor(total);
+  $('intro').classList.add('hidden');
+  $('quiz').classList.add('hidden');
+  $('result').classList.remove('hidden');
+  $('badge').textContent=tr.badge;
+  $('tier').textContent=tr.t;
+  $('blurb').textContent=tr.b;
+  // count-up
+  let n=0; const target=total; const dur=700; const t0=performance.now();
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(reduce){ $('scoreNum').textContent=target; }
+  else (function tick(now){
+    const k=Math.min(1,(now-t0)/dur);
+    $('scoreNum').textContent=Math.round(target*(1-Math.pow(1-k,3)));
+    if(k<1) requestAnimationFrame(tick);
+  })(t0);
+  gtag('event','quiz_complete',{score:total, tier:tr.t});
+}
+
+/* ===================== Flow ===================== */
+function start(){
+  step=0; answers=[]; total=0;
+  order=pickOrder();
+  $('intro').classList.add('hidden');
+  $('result').classList.add('hidden');
+  $('quiz').classList.remove('hidden');
+  renderQuestion();
+  gtag('event','quiz_start');
+}
+function retry(){
+  $('result').classList.add('hidden');
+  $('quiz').classList.add('hidden');
+  $('intro').classList.remove('hidden');
+}
+
+/* ===================== Share / Save ===================== */
+async function share(){
+  const t=T[lang];
+  const url=location.href.split('#')[0];
+  const text=t.shareText(total)+' '+url;
+  gtag('event','share_click',{score:total});
+  if(navigator.share){
+    try{ await navigator.share({title:t.shareTitle, text:t.shareText(total), url}); return; }catch(e){}
+  }
+  try{
+    await navigator.clipboard.writeText(text);
+    flash(t.copied);
+  }catch(e){ flash(text); }
+}
+
+async function save(){
+  const t=T[lang];
+  gtag('event','save_click',{score:total});
+  const card=$('card');
+  try{
+    const canvas=await html2canvas(card,{backgroundColor:null,scale:2,useCORS:true});
+    const link=document.createElement('a');
+    link.download='onlyone-deokryeok-'+total+'.png';
+    link.href=canvas.toDataURL('image/png');
+    link.click();
+  }catch(e){ flash(lang==='ko'?'저장에 실패했어요. 다시 시도해 주세요.':'Save failed. Please try again.'); }
+}
+
+let flashT;
+function flash(msg){
+  let el=$('toast');
+  if(!el){
+    el=document.createElement('div'); el.id='toast';
+    el.style.cssText='position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:600;z-index:99;box-shadow:var(--shadow);max-width:90%;text-align:center;';
+    document.body.appendChild(el);
+  }
+  el.textContent=msg; el.style.opacity='1';
+  clearTimeout(flashT);
+  flashT=setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .4s';},2200);
+}
+
+/* ===================== Language ===================== */
+function toggleLang(){
+  lang = lang==='ko'?'en':'ko';
+  localStorage.setItem('oo_lang',lang);
+  applyStatic();
+  if(!$('quiz').classList.contains('hidden')) renderQuestion();
+  if(!$('result').classList.contains('hidden')){
+    const tr=tierFor(total);
+    $('badge').textContent=tr.badge; $('tier').textContent=tr.t; $('blurb').textContent=tr.b;
+  }
+}
+
+/* ===================== Cookie consent (country-aware) ===================== */
+// 규제 지역(EU/EEA/UK/CH 등)은 명시적 동의 전까지 분석 비활성.
+// 그 외 지역은 분석 기본 허용 + 안내 배너만 노출(언제든 거부 가능).
+function isRegulated(){
+  try{
+    const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
+    return /^Europe\//.test(tz) ||
+      ['Atlantic/Azores','Atlantic/Madeira','Atlantic/Canary','Atlantic/Reykjavik'].includes(tz);
+  }catch(e){ return true; }
+}
+function grant(){
+  gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});
+}
+function initConsent(){
+  const stored=localStorage.getItem('oo_consent');
+  if(stored==='granted'){ grant(); return; }
+  if(stored==='denied'){ return; }
+  if(isRegulated()){
+    $('cookie').classList.add('show');           // 동의 전 분석 OFF
+  }else{
+    grant();                                       // 묵시적 동의
+    $('cookie').classList.add('show');             // 안내 + 거부 옵션
+  }
+}
+
+/* ===================== Wire up ===================== */
+$('langBtn').onclick=toggleLang;
+$('startBtn').onclick=start;
+$('retryBtn').onclick=retry;
+$('shareBtn').onclick=share;
+$('saveBtn').onclick=save;
+$('cookieAccept').onclick=()=>{ grant(); localStorage.setItem('oo_consent','granted'); $('cookie').classList.remove('show'); };
+$('cookieDecline').onclick=()=>{ localStorage.setItem('oo_consent','denied'); $('cookie').classList.remove('show'); };
+
+applyStatic();
+initConsent();
+</script>
+</body>
+</html>
